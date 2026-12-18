@@ -222,8 +222,12 @@ const keys = {}; window.addEventListener('keydown', e => { keys[e.key] = 1; if (
 
 /* ---------- màn hình, bảng xếp hạng ---------- */
 const screenEl = $('screen'), card = $('card');
-function showCard(html) { card.innerHTML = html; screenEl.classList.remove('hidden'); card.scrollTop = 0; card.querySelectorAll('[data-act]').forEach(el => el.onclick = () => doAction(el.dataset.act, el)); const cb = $('optMusic'); if (cb) cb.onchange = () => setMusic(cb.checked); }
-function hideCard() { screenEl.classList.add('hidden'); }
+let autoT = null; function stopAuto(keep) { clearInterval(autoT); autoT = null; const nx = card.querySelector('[data-act=next] .autoN'); if (nx && !keep) nx.textContent = ''; }
+function armAuto() { const nx = card.querySelector('[data-act=next]'); if (!nx || opts.autoNext === false) return; const sp = document.createElement('small'); sp.className = 'autoN'; sp.style.cssText = 'opacity:.8;margin-left:6px;font-weight:600'; nx.appendChild(sp); let n = GAME.autoNextSec || 6;
+  const tick = () => { sp.textContent = `(tự qua sau ${n}s)`; if (n-- <= 0) { stopAuto(); if (!screenEl.classList.contains('hidden') && card.contains(nx)) nx.click(); } }; tick(); autoT = setInterval(tick, 1000);
+  const cancel = e => { if (nx.contains(e.target)) return; stopAuto(); }; card.addEventListener('pointerdown', cancel, { once: true }); card.addEventListener('input', cancel, { once: true }); card.addEventListener('keydown', cancel, { once: true }); }
+function showCard(html) { stopAuto(); card.innerHTML = html; screenEl.classList.remove('hidden'); card.scrollTop = 0; card.querySelectorAll('[data-act]').forEach(el => el.onclick = () => doAction(el.dataset.act, el)); const cb = $('optMusic'); if (cb) cb.onchange = () => setMusic(cb.checked); setTimeout(armAuto, 0); }
+function hideCard() { stopAuto(); screenEl.classList.add('hidden'); }
 function showLoading(a, b) { showCard(`<h2>⏳ ${a}</h2>${b ? `<p class="sub">${b}</p>` : ''}`); }
 let toastT = null; function toast(html, ms) { const el = $('toast'); el.innerHTML = html; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms || 3000); }
 function setHud(html) { $('hudL').innerHTML = html; }
@@ -314,7 +318,17 @@ const LEVELS = [
   { name: 'Hành lang', map: ['>.b.b.b.', '#######.', 'G.b.b.b.'], pal: 'FLRX2X3X4E' },
   { name: 'Xưởng máy', map: ['b.#.b', '.....', '..^.L', '##G##'], pal: 'FLRAX2X3X4E' },
   { name: 'Vòng lặp lồng nhau', map: ['>..b..b', '.#####.', '.#####.', '.#####b', '.#####.', '.#####.', 'G..b..b'], pal: 'FLRX2X3E', limit: 8, tip: 'Khối lặp lại có thể nằm bên trong một khối lặp lại khác!' },
-  { name: 'Thử thách cuối', map: ['>.~.b.L', '.#~.#..', '....#.~', 'b####.G'], pal: 'FLRAX2X3X4E' }
+  { name: 'Thử thách lớn', map: ['>.~.b.L', '.#~.#..', '....#.~', 'b####.G'], pal: 'FLRAX2X3X4E' },
+  { name: 'Ruộng lúa', map: ['>.b.~.b', '~~..~..', 'L...~.~', '.~b...G'], pal: 'FLRAX2X3E' },
+  { name: 'Đường ziczac', map: ['>.b....', '#####.#', '.b....L', '.######', '..b...G'], pal: 'FLRAX2X3X4E' },
+  { name: 'Hai cây đèn', map: ['L.....L', '.#.^.#.', '.#####.', 'b.....b', '###G###'], pal: 'FLRAX2X3E' },
+  { name: 'Bến cảng', map: ['~~~~~~~', '>.b.L.~', '~~~~.~~', 'G.b...~', '~~~~~~~'], pal: 'FLRAX2X3E' },
+  { name: 'Lâu đài', map: ['#.....#', '>.###.b', '#.#G#.#', '#.#.#.#', '#L...L#'], pal: 'FLRAX2X3X4E' },
+  { name: 'Ốc sên', map: ['>....b', '####..', 'G.L#.#', '.#.#.#', '.#...#', '.#####'], pal: 'FLRAX2X3X4E' },
+  { name: 'Phố đèn lồng', map: ['>L.L.L.L.G'], pal: 'FAX2X3X4E', limit: 5, tip: 'Chỉ có 5 khối: dùng vòng lặp thật khéo để bật cả 4 đèn lồng!' },
+  { name: 'Bậc thang pin', map: ['>b###', '#.b##', '##.b#', '###.G'], pal: 'FLRX2X3X4E', limit: 6 },
+  { name: 'Kho báu bị giấu', map: ['b.~..b', '.#~.#.', '...>..', '.#~.#.', 'L.~.LG'], pal: 'FLRAX2X3X4E' },
+  { name: 'Siêu thử thách', map: ['>.b.~..L', '.#.#~.#.', 'L#.....b', '.###~#.#', 'b..~...G'], pal: 'FLRAX2X3X4E' }
 ];
 LEVELS.forEach((L, i) => { if (i >= 12) L.adv = true; });
 LEVELS[12].tip = 'Khối 🟧 “lặp lại cho đến khi ⟨tới trạm sạc⟩” + “nếu ⟨phía trước có vật cản⟩ thì xoay” – robot tự tìm đường! Bấm vào ô điều kiện xanh để đổi.';
