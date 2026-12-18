@@ -227,6 +227,8 @@ function hideCard() { screenEl.classList.add('hidden'); }
 function showLoading(a, b) { showCard(`<h2>⏳ ${a}</h2>${b ? `<p class="sub">${b}</p>` : ''}`); }
 let toastT = null; function toast(html, ms) { const el = $('toast'); el.innerHTML = html; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms || 3000); }
 function setHud(html) { $('hudL').innerHTML = html; }
+function hudBottom(d) { const e = $('hud'), r = e && e.getBoundingClientRect(); return r && r.height ? r.bottom + (d == null ? 6 : d) : 60 * U; }
+let hudH0 = 0; if (window.ResizeObserver) new ResizeObserver(() => { const h = $('hud').getBoundingClientRect().height; if (Math.abs(h - hudH0) > 2) { hudH0 = h; if (app === 'play' && GAME.resize) GAME.resize(); } }).observe($('hud'));
 let opts = { music: true }, prof = { name: '' }, board = { list: [] };
 function boardTable(list, me) { return list.length ? `<table class="lb">${list.map((e, i) => `<tr class="${e === me ? 'me' : ''}"><td>${['🥇', '🥈', '🥉'][i] || i + 1}</td><td>${escH(e.n)}${e.x ? ` <small style="opacity:.7">${escH(e.x)}</small>` : ''}</td><td>${GAME.fmt ? GAME.fmt(e.s) : e.s}</td></tr>`).join('')}</table>` : '<p class="sub">Chưa có ai</p>'; }
 // ghi điểm vào bảng; trả về html phần xếp hạng (ô nhập tên)
@@ -407,7 +409,7 @@ function solveLen(i) {
 
 /* ---------------- bố cục & nút ---------------- */
 function layout() {
-  if (!M) return; const top = 60 * U, pad = 8 * U, land = W >= H * 1.15 && W >= 760;
+  if (!M) return; const top = Math.max(60 * U, hudBottom()), pad = 8 * U, land = W >= H * 1.15 && W >= 760;
   if (land) { const pw = clamp(W * 0.21, 170, 270 * U), cw = clamp(W * 0.3, 240, 400 * U); palR.box = { x: pad, y: top, w: pw, h: H - top - pad }; code = { x: pad * 2 + pw, y: top, w: cw, h: H - top - pad }; stage = { x: code.x + cw + pad, y: top, w: W - code.x - cw - pad * 2, h: H - top - pad }; }
   else { const sh = Math.round((H - top) * 0.46); stage = { x: pad, y: top, w: W - pad * 2, h: sh }; const by = top + sh + pad, bh = H - by - pad, pw = Math.round((W - pad * 3) * 0.44); palR.box = { x: pad, y: by, w: pw, h: bh }; code = { x: pad * 2 + pw, y: by, w: W - pad * 3 - pw, h: bh }; }
   // thanh công cụ trên sân khấu (cờ xanh, dừng, xoá, tốc độ)
