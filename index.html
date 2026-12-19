@@ -618,17 +618,17 @@ function layout() {
   if (land) { const pw = clamp(W * 0.21, 170, 270 * U), cw = clamp(W * 0.3, 240, 400 * U); palR.box = { x: pad, y: top, w: pw, h: H - top - pad }; code = { x: pad * 2 + pw, y: top, w: cw, h: H - top - pad }; stage = { x: code.x + cw + pad, y: top, w: W - code.x - cw - pad * 2, h: H - top - pad }; }
   else { const sh = Math.round((H - top) * 0.46); stage = { x: pad, y: top, w: W - pad * 2, h: sh }; const by = top + sh + pad, bh = H - by - pad, pw = Math.round((W - pad * 3) * 0.44); palR.box = { x: pad, y: by, w: pw, h: bh }; code = { x: pad * 2 + pw, y: by, w: W - pad * 3 - pw, h: bh }; }
   // thanh công cụ trên sân khấu (cờ xanh, dừng, xoá, tốc độ)
-  const tb = 40 * U; tools = []; let tx = stage.x + 8 * U; for (const [id, label, col, w] of [['run', '🏁 Chạy', '#2e7d32', 104], ['stop', '⏹ Dừng', '#c62828', 92], ['clear', '🗑 Xoá hết', '#546e7a', 108], ['speed', '⏩ ×1', '#37474f', 76]]) { tools.push({ id, label, col, x: tx, y: stage.y + 6 * U, w: w * U, h: tb - 8 * U }); tx += (w + 6) * U; }
-  if (tx > stage.x + stage.w) { const k = (stage.w - 16 * U) / (tx - stage.x - 8 * U); let x2 = stage.x + 8 * U; for (const b of tools) { b.w *= k; b.x = x2; x2 += b.w + 6 * U * k; } }
+  const UK = Math.max(U, 0.72), tb = 44 * UK; tools = []; let tx = stage.x + 8 * U; for (const [id, label, col, w] of [['run', '🏁 Chạy', '#2e7d32', 104], ['stop', '⏹ Dừng', '#c62828', 92], ['clear', '🗑 Xoá', '#546e7a', 90], ['speed', '⏩ ×1', '#37474f', 70]]) { tools.push({ id, label, col, x: tx, y: stage.y + 8 * UK, w: w * UK, h: tb - 12 * UK }); tx += w * UK + 6; }
+  if (tx > stage.x + stage.w - 8) { const k = (stage.w - 16 * U - 18) / (tx - stage.x - 8 * U - 24); let x2 = stage.x + 8 * U; for (const b of tools) { b.w *= k; b.x = x2; x2 += b.w + 6; } }
   const sy = stage.y + tb + 6 * U, sh2 = stage.h - tb - 12 * U;
   T = Math.floor(Math.min((stage.w - 24 * U) / M.w, sh2 / (M.h + 0.4), 96 * U)); mapW = T * M.w; mapH = T * M.h; MX = Math.round(stage.x + (stage.w - mapW) / 2); MY = Math.round(sy + T * 0.35 + (sh2 - mapH - T * 0.35) / 2);
   BH = clamp(36 * U, 28, 42); buildTex();
 }
 function buildTex() {
   const t = Math.max(8, T); tex = {};
-  // sàn bê tông xưởng
-  const f = mkCanvas(t, t), g = f.getContext('2d'); g.drawImage(noiseTex(t, t, '#9aa3a8', 22, 5, 6), 0, 0); g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 1.5; g.strokeRect(0.75, 0.75, t - 1.5, t - 1.5); g.strokeStyle = 'rgba(255,255,255,0.25)'; g.beginPath(); g.moveTo(1.5, t - 1.5); g.lineTo(1.5, 1.5); g.lineTo(t - 1.5, 1.5); g.stroke();
-  g.fillStyle = 'rgba(60,60,60,0.45)'; for (const [x, y] of [[0.12, 0.12], [0.88, 0.12], [0.12, 0.88], [0.88, 0.88]]) { g.beginPath(); g.arc(x * t, y * t, t * 0.025, 0, TAU); g.fill(); } tex.floor = f;
+  // sàn gạch đồ chơi: ô kem bo góc
+  const f = mkCanvas(t, t), g = f.getContext('2d'); g.fillStyle = '#c9d3db'; g.fillRect(0, 0, t, t); g.fillStyle = '#f3f6f8'; roundRect(g, t * 0.05, t * 0.05, t * 0.9, t * 0.9, t * 0.14); g.fill(); g.strokeStyle = 'rgba(38,48,58,0.25)'; g.lineWidth = Math.max(1, t * 0.025); g.stroke();
+  g.fillStyle = 'rgba(255,255,255,0.8)'; roundRect(g, t * 0.14, t * 0.12, t * 0.3, t * 0.07, t * 0.035); g.fill(); tex.floor = f;
   // thùng gỗ
   const cr = mkCanvas(t, t * 1.3), h = cr.getContext('2d'), ft = t * 0.3; const wood = noiseTex(t, t * 1.3, '#a8743f', 26, 8, 4);
   h.drawImage(wood, 0, 0); h.fillStyle = 'rgba(0,0,0,0.28)'; h.fillRect(0, ft + t * 0.7, t, t * 0.3 + 2);
@@ -636,7 +636,7 @@ function buildTex() {
   h.strokeStyle = 'rgba(60,30,10,0.55)'; h.lineWidth = 1; for (let k = 1; k < 4; k++) { h.beginPath(); h.moveTo(0, ft * 0 + k * (t * 0.7 + ft) / 4); h.lineTo(t, k * (t * 0.7 + ft) / 4); h.stroke(); }
   h.strokeStyle = '#6d4520'; h.lineWidth = t * 0.07; h.strokeRect(t * 0.04, t * 0.04, t * 0.92, t * 0.92 * 0.97); h.beginPath(); h.moveTo(t * 0.06, t * 0.06); h.lineTo(t * 0.94, t * 0.92); h.stroke();
   h.fillStyle = '#5f6a70'; for (const [x, y] of [[0.04, 0.04], [0.96, 0.04], [0.04, 0.94], [0.96, 0.94]]) { h.fillRect(x * t - t * 0.06, y * t - t * 0.06, t * 0.12, t * 0.12); }
-  h.fillStyle = 'rgba(0,0,0,0.25)'; h.fillRect(0, t, t, t * 0.3); tex.crate = cr;
+  h.fillStyle = 'rgba(0,0,0,0.25)'; h.fillRect(0, t, t, t * 0.3); h.lineWidth = Math.max(2, t * 0.05); h.strokeStyle = INK; h.strokeRect(h.lineWidth / 2, h.lineWidth / 2, t - h.lineWidth, t * 1.3 - h.lineWidth); h.beginPath(); h.moveTo(0, t); h.lineTo(t, t); h.stroke(); tex.crate = cr;
 }
 
 /* ---------------- vẽ ---------------- */
@@ -645,7 +645,7 @@ function drawBattery(c, x, y, t, k) {
   const s = T * 0.5, bob = Math.sin(t * 3 + x) * T * 0.04; c.save(); c.translate(x, y + bob); c.rotate(-0.5);
   c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(T * 0.05, T * 0.22 - bob, s * 0.5, s * 0.16, 0.5, 0, TAU); c.fill();
   const g = c.createLinearGradient(-s * 0.2, 0, s * 0.2, 0); g.addColorStop(0, '#1b5e20'); g.addColorStop(0.35, '#66bb6a'); g.addColorStop(0.6, '#2e7d32'); g.addColorStop(1, '#0d3b12');
-  c.fillStyle = g; roundRect(c, -s * 0.2, -s * 0.5, s * 0.4, s * 0.9, s * 0.06); c.fill();
+  c.fillStyle = g; roundRect(c, -s * 0.2, -s * 0.5, s * 0.4, s * 0.9, s * 0.06); c.fill(); c.lineWidth = Math.max(1.8, s * 0.06); c.strokeStyle = INK; c.stroke();
   const gg = c.createLinearGradient(-s * 0.2, 0, s * 0.2, 0); gg.addColorStop(0, '#6d5a1c'); gg.addColorStop(0.4, '#ffe082'); gg.addColorStop(1, '#6d5a1c'); c.fillStyle = gg; roundRect(c, -s * 0.2, -s * 0.5, s * 0.4, s * 0.2, s * 0.06); c.fill(); c.fillRect(-s * 0.07, -s * 0.58, s * 0.14, s * 0.1);
   c.fillStyle = '#c0c4c8'; c.fillRect(-s * 0.2, s * 0.32, s * 0.4, s * 0.08);
   c.fillStyle = '#fff'; c.font = `900 ${s * 0.22}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('+', 0, -s * 0.05);
@@ -702,12 +702,12 @@ function drawRobot(c, x, y, ang, t) { // người robot đứng, nhìn chéo t�
 }
 function drawMap(c, t) {
   // tường bao xưởng
-  c.fillStyle = 'rgba(0,0,0,0.4)'; roundRect(c, MX - 10, MY - 10, mapW + 20, mapH + 20, 10); c.fill();
+  c.fillStyle = INK; roundRect(c, MX - 7, MY - 7 + 5, mapW + 14, mapH + 14, 12); c.fill(); c.fillStyle = '#8d99a6'; roundRect(c, MX - 7, MY - 7, mapW + 14, mapH + 14, 12); c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
   for (const cell of M.cells) { const [x, y] = tileXY(cell.x, cell.y);
-    if (cell.t === '~') { const g = c.createLinearGradient(x, y, x, y + T); g.addColorStop(0, '#0d47a1'); g.addColorStop(1, '#1976d2'); c.fillStyle = g; c.fillRect(x, y, T, T); c.strokeStyle = 'rgba(255,255,255,0.25)'; c.lineWidth = 1; for (let k = 0; k < 3; k++) { const yy = y + T * (0.25 + k * 0.25) + Math.sin(t * 2 + cell.x + k) * 2; c.beginPath(); c.moveTo(x + 4, yy); c.quadraticCurveTo(x + T / 2, yy - 3, x + T - 4, yy); c.stroke(); } c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(x, y, T, T * 0.12); continue; }
+    if (cell.t === '~') { const g = c.createLinearGradient(x, y, x, y + T); g.addColorStop(0, '#29b6f6'); g.addColorStop(1, '#0288d1'); c.fillStyle = g; c.fillRect(x, y, T, T); c.lineWidth = 1.5; c.strokeStyle = 'rgba(38,48,58,0.35)'; c.strokeRect(x + 0.75, y + 0.75, T - 1.5, T - 1.5); c.strokeStyle = 'rgba(255,255,255,0.6)'; c.lineWidth = Math.max(1.5, T * 0.03); for (let k = 0; k < 3; k++) { const yy = y + T * (0.25 + k * 0.25) + Math.sin(t * 2 + cell.x + k) * 2; c.beginPath(); c.moveTo(x + 4, yy); c.quadraticCurveTo(x + T / 2, yy - 3, x + T - 4, yy); c.stroke(); } c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(x, y, T, T * 0.12); continue; }
     c.drawImage(tex.floor, x, y, T, T);
-    if (cell.t === 'G') { const cx = x + T / 2, cy = y + T / 2, p = 0.6 + Math.sin(t * 3) * 0.2; c.fillStyle = '#263238'; c.beginPath(); c.arc(cx, cy, T * 0.42, 0, TAU); c.fill(); c.strokeStyle = `rgba(0,229,255,${p})`; c.lineWidth = T * 0.06; c.beginPath(); c.arc(cx, cy, T * 0.36, 0, TAU); c.stroke(); c.fillStyle = `rgba(255,235,59,${p + 0.2})`; c.font = `${T * 0.4}px "Segoe UI Emoji", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('⚡', cx, cy + 1); }
-    if (cell.t === 'L') { const cx = x + T / 2, cy = y + T / 2; c.fillStyle = '#37474f'; c.beginPath(); c.arc(cx, cy, T * 0.26, 0, TAU); c.fill(); const g = c.createRadialGradient(cx - T * 0.05, cy - T * 0.05, 1, cx, cy, T * 0.2); g.addColorStop(0, cell.lit ? '#fffde7' : '#cfd8dc'); g.addColorStop(1, cell.lit ? '#ffb300' : '#607d8b'); c.fillStyle = g; c.beginPath(); c.arc(cx, cy, T * 0.2, 0, TAU); c.fill();
+    if (cell.t === 'G') { const cx = x + T / 2, cy = y + T / 2, p = 0.6 + Math.sin(t * 3) * 0.2; c.fillStyle = INK; c.beginPath(); c.arc(cx, cy + T * 0.05, T * 0.42, 0, TAU); c.fill(); c.fillStyle = '#ffd23f'; c.beginPath(); c.arc(cx, cy, T * 0.42, 0, TAU); c.fill(); c.lineWidth = Math.max(2, T * 0.05); c.strokeStyle = INK; c.stroke(); c.strokeStyle = `rgba(255,255,255,${p})`; c.lineWidth = T * 0.05; c.beginPath(); c.arc(cx, cy, T * 0.31, 0, TAU); c.stroke(); c.fillStyle = '#fff'; c.font = `${T * 0.4}px "Segoe UI Emoji", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('⚡', cx, cy + 1); }
+    if (cell.t === 'L') { const cx = x + T / 2, cy = y + T / 2; c.fillStyle = INK; c.beginPath(); c.arc(cx, cy, T * 0.28, 0, TAU); c.fill(); const g = c.createRadialGradient(cx - T * 0.05, cy - T * 0.05, 1, cx, cy, T * 0.2); g.addColorStop(0, cell.lit ? '#fffde7' : '#cfd8dc'); g.addColorStop(1, cell.lit ? '#ffb300' : '#607d8b'); c.fillStyle = g; c.beginPath(); c.arc(cx, cy, T * 0.2, 0, TAU); c.fill();
       if (cell.lit) { const gl = c.createRadialGradient(cx, cy, 1, cx, cy, T * 0.9); gl.addColorStop(0, 'rgba(255,236,120,0.55)'); gl.addColorStop(1, 'rgba(255,236,120,0)'); c.fillStyle = gl; c.beginPath(); c.arc(cx, cy, T * 0.9, 0, TAU); c.fill(); } } }
   // pin + thùng + robot (vẽ theo hàng để che khuất đúng)
   const k = clamp(rob.mvT != null ? rob.mvT : 1, 0, 1), e = ease(k), rgx = lerp(rob.px, rob.x, e), rgy = lerp(rob.py, rob.y, e), rx = MX + (rgx + 0.5) * T, ry = MY + (rgy + 0.5) * T, rRow = Math.min(M.h - 1, Math.max(0, Math.ceil(rgy - 0.01)));
@@ -737,7 +737,7 @@ function blockPath(c, x, y, w, h, o) {
 function paintBlock(c, x, y, w, h, col, o, glow) {
   c.save(); blockPath(c, x + 1, y + 2, w, h, o); c.fillStyle = 'rgba(0,0,0,0.22)'; c.fill();
   blockPath(c, x, y, w, h, o); const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, shadeHex(col, 0.12)); g.addColorStop(1, col); c.fillStyle = g; c.fill();
-  c.strokeStyle = shadeHex(col, -0.28); c.lineWidth = 1.2; c.stroke();
+  c.strokeStyle = shadeHex(col, -0.45); c.lineWidth = Math.max(1.5, h * 0.05); c.stroke();
   if (glow) { c.shadowColor = '#fff59d'; c.shadowBlur = 12; c.strokeStyle = '#fff176'; c.lineWidth = 3.5; c.stroke(); }
   c.restore();
 }
@@ -757,7 +757,7 @@ function layoutList(c, list, x, y, h, out, slotsOut) {
   slotsOut && slotsOut.push({ list, i: list.length, x, y }); return y;
 }
 function layoutScript(c) {
-  const x0 = code.x + 14 * U, y0 = code.y + 34 * U + BH * 0.3; let h = BH;
+  const x0 = code.x + 14 * U, y0 = code.y + Math.max(34, 34 * U) + BH * 0.3; let h = BH;
   for (let tries = 0; tries < 6; tries++) { scriptNodes = []; slots = []; const end = layoutList(c, program, x0, y0 + h, h, scriptNodes, slots); if (end < code.y + code.h - 12 * U || h <= 18) break; h = Math.max(18, h * 0.86); }
   code.hatY = y0; code.bh = h;
 }
@@ -769,18 +769,18 @@ function drawStack(c, list, t, fields) {
 }
 function drawPanel(c, t) {
   // khay khối lệnh
-  const P = palR.box; c.fillStyle = 'rgba(0,0,0,0.3)'; roundRect(c, P.x + 2, P.y + 3, P.w, P.h, 12); c.fill(); c.fillStyle = '#f2f3f8'; roundRect(c, P.x, P.y, P.w, P.h, 12); c.fill();
-  c.fillStyle = '#575e75'; c.font = `800 ${Math.max(11, 13 * U)}px "Segoe UI", sans-serif`; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText('KHỐI LỆNH', P.x + 12 * U, P.y + 20 * U);
+  const P = palR.box; stkPanel(c, P.x, P.y, P.w, P.h - 6, CREAM);
+  c.fillStyle = INK; c.font = `800 ${Math.max(13, 15 * U)}px "Baloo 2", "Segoe UI", sans-serif`; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText('Khối lệnh', P.x + 12 * U, P.y + Math.max(19, 22 * U));
   const ops = M.pal; let bh = BH, maxW = 0; for (const op of ops) maxW = Math.max(maxW, blockW(c, newNode(op), bh)); if (maxW > P.w - 22 * U) bh = Math.max(16, bh * (P.w - 22 * U) / maxW);
-  const gap = Math.min(bh * 0.55, (P.h - 34 * U - ops.length * bh * 1.35) / Math.max(1, ops.length)); let y = P.y + 32 * U, lastCat = null; palR.items = [];
-  for (const op of ops) { const nd = newNode(op), B = BLK[op]; if (B.cat !== lastCat) { c.fillStyle = CAT[B.cat]; c.beginPath(); c.arc(P.x + 14 * U, y + 6 * U, 5 * U, 0, TAU); c.fill(); c.fillStyle = '#8a90a6'; c.font = `700 ${Math.max(9, 11 * U)}px "Segoe UI", sans-serif`; c.textBaseline = 'middle'; c.fillText({ motion: 'Chuyển động', looks: 'Hành động', control: 'Điều khiển' }[B.cat], P.x + 24 * U, y + 6 * U); y += 16 * U; lastCat = B.cat; }
+  const gap = Math.min(bh * 0.55, (P.h - 34 * U - ops.length * bh * 1.35) / Math.max(1, ops.length)); let y = P.y + Math.max(30, 34 * U), lastCat = null; palR.items = [];
+  for (const op of ops) { const nd = newNode(op), B = BLK[op]; if (B.cat !== lastCat) { c.fillStyle = CAT[B.cat]; c.beginPath(); c.arc(P.x + 14 * U, y + 6 * U, 5 * U, 0, TAU); c.fill(); c.fillStyle = '#5b6470'; c.font = `700 ${Math.max(11, 12 * U)}px "Baloo 2", "Segoe UI", sans-serif`; c.textBaseline = 'middle'; c.fillText({ motion: 'Chuyển động', looks: 'Hành động', control: 'Điều khiển' }[B.cat], P.x + 24 * U, y + 6 * U); y += Math.max(16, 18 * U); lastCat = B.cat; }
     const w = blockW(c, nd, bh), x = P.x + 10 * U, cbH = B.c ? bh * 0.5 : 0; nd._r = { x, y, w, h: bh, ind: bh * 0.55, bodyH: bh * 0.5, armH: bh * 0.5 };
     const hov = hoverB && hoverB.pal === op; paintBlock(c, x, y, w, bh, CAT[B.cat], B.c ? { cb: { ind: bh * 0.55, bodyH: cbH, armH: bh * 0.5 } } : {}, hov); drawLabel(c, nd, x, y, bh, null);
     palR.items.push({ op, x, y, w, h: bh + (B.c ? cbH + bh * 0.5 : 0) }); y += bh + (B.c ? cbH + bh * 0.5 : 0) + Math.max(6, gap); }
   // vùng lập trình
-  const C = code; c.fillStyle = 'rgba(0,0,0,0.3)'; roundRect(c, C.x + 2, C.y + 3, C.w, C.h, 12); c.fill(); c.fillStyle = '#fbfbfe'; roundRect(c, C.x, C.y, C.w, C.h, 12); c.fill();
-  c.save(); roundRect(c, C.x, C.y, C.w, C.h, 12); c.clip(); c.fillStyle = 'rgba(87,94,117,0.12)'; for (let gx = C.x + 12; gx < C.x + C.w; gx += 22) for (let gy = C.y + 12; gy < C.y + C.h; gy += 22) { c.beginPath(); c.arc(gx, gy, 1.2, 0, TAU); c.fill(); }
-  c.fillStyle = '#575e75'; c.font = `800 ${Math.max(11, 13 * U)}px "Segoe UI", sans-serif`; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(`CHƯƠNG TRÌNH  ${countBlocks(program)}/${M.limit} khối`, C.x + 12 * U, C.y + 20 * U);
+  const C = code; stkPanel(c, C.x, C.y, C.w, C.h - 6, '#ffffff');
+  c.save(); roundRect(c, C.x + 2, C.y + 2, C.w - 4, C.h - 10, 12); c.clip(); c.fillStyle = 'rgba(38,48,58,0.14)'; for (let gx = C.x + 12; gx < C.x + C.w; gx += 22) for (let gy = C.y + 12; gy < C.y + C.h; gy += 22) { c.beginPath(); c.arc(gx, gy, 1.2, 0, TAU); c.fill(); }
+  c.fillStyle = INK; c.font = `800 ${Math.max(13, 15 * U)}px "Baloo 2", "Segoe UI", sans-serif`; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(`Chương trình  ${countBlocks(program)}/${M.limit} khối`, C.x + 12 * U, C.y + Math.max(19, 22 * U));
   layoutScript(c); const h = code.bh, hx = C.x + 14 * U, hy = code.hatY, hw = Math.max(h * 5.2, 150 * U * h / 30);
   paintBlock(c, hx, hy, hw, h, CAT.event, { hat: true }, run && !run.done); c.font = `600 ${fsOf(h)}px "Segoe UI", "Segoe UI Emoji", sans-serif`; c.fillStyle = '#fff'; c.textBaseline = 'middle'; c.fillText('khi bấm 🏁 Chạy', hx + h * 0.36, hy + h * 0.6);
   code.fields = []; drawStack(c, program, t, code.fields);
@@ -789,17 +789,20 @@ function drawPanel(c, t) {
   c.restore();
   if (drag) { c.font = `${Math.max(12, 14 * U)}px "Segoe UI Emoji", sans-serif`; const inside = drag.x > C.x && drag.x < C.x + C.w && drag.y > C.y && drag.y < C.y + C.h; if (!inside && drag.from === 'script') { c.fillStyle = 'rgba(198,40,40,0.9)'; c.textAlign = 'center'; c.fillText('🗑 thả ra để xoá', drag.x, drag.y - 20 * U); } }
   // thanh công cụ
-  for (const b of tools) { const dis = (b.id === 'run' && run && !run.done) || (b.id === 'stop' && !run); c.globalAlpha = dis ? 0.4 : 1; c.fillStyle = 'rgba(0,0,0,0.35)'; roundRect(c, b.x + 2, b.y + 3, b.w, b.h, 10); c.fill();
-    const gb = c.createLinearGradient(b.x, b.y, b.x, b.y + b.h); gb.addColorStop(0, shadeHex(b.col, 0.25)); gb.addColorStop(1, shadeHex(b.col, -0.2)); c.fillStyle = gb; roundRect(c, b.x, b.y, b.w, b.h, 10); c.fill(); if (hoverB === b) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); }
-    c.fillStyle = '#fff'; c.font = `800 ${Math.max(10, 14 * U * Math.min(1, b.w / (90 * U)))}px "Segoe UI", "Segoe UI Emoji", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(b.id === 'speed' ? `⏩ ×${speed}` : b.label, b.x + b.w / 2, b.y + b.h / 2 + 1); c.globalAlpha = 1; }
+  for (const b of tools) { const dis = (b.id === 'run' && run && !run.done) || (b.id === 'stop' && !run); c.globalAlpha = dis ? 0.4 : 1; c.fillStyle = INK; roundRect(c, b.x, b.y + 4, b.w, b.h, 10); c.fill();
+    const gb = c.createLinearGradient(b.x, b.y, b.x, b.y + b.h); gb.addColorStop(0, shadeHex(b.col, 0.25)); gb.addColorStop(1, shadeHex(b.col, -0.2)); c.fillStyle = gb; roundRect(c, b.x, b.y, b.w, b.h, 10); c.fill(); c.lineWidth = 2.5; c.strokeStyle = hoverB === b ? '#fff59d' : INK; c.stroke();
+    c.fillStyle = '#fff'; c.font = `800 ${Math.max(12, 15 * Math.max(U, 0.72) * Math.min(1, b.w / (88 * Math.max(U, 0.72))))}px "Segoe UI", "Segoe UI Emoji", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(b.id === 'speed' ? `⏩ ×${speed}` : b.label, b.x + b.w / 2, b.y + b.h / 2 + 1); c.globalAlpha = 1; }
   // khối đang kéo
   if (drag) { const out = []; layoutList(c, [drag.nd], drag.x - drag.ox, drag.y - drag.oy, code.bh || BH, out, null); c.globalAlpha = 0.92; drawStack(c, [drag.nd], t, null); c.globalAlpha = 1; }
 }
 function burst(x, y, col) { for (let i = 0; i < 16; i++) { const a = rand(0, TAU), v = rand(40, 160); parts.push({ x: MX + (x + 0.5) * T, y: MY + (y + 0.5) * T, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rand(0.4, 0.8), col, r: rand(1.5, 3.5) }); } }
 let bgCv = null;
+const INK = '#26303a', CREAM = '#fff6df';
+function stkPanel(c, x, y, w, h, fill, r) { r = r || 14; c.fillStyle = INK; roundRect(c, x, y + 6, w, h, r); c.fill(); c.fillStyle = fill; roundRect(c, x, y, w, h, r); c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke(); }
 function drawBg(c) {
-  if (!bgCv || bgCv.width !== Math.round(W * DPR)) { bgCv = mkCanvas(W * DPR, H * DPR); const g = bgCv.getContext('2d'); g.scale(DPR, DPR); const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#3a4650'); gr.addColorStop(1, '#232c33'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.globalAlpha = 0.35; g.drawImage(noiseTex(W, H, '#3a4650', 18, 2, 30), 0, 0); g.globalAlpha = 1;
-    g.strokeStyle = 'rgba(255,193,7,0.25)'; g.lineWidth = 10; g.setLineDash([22, 22]); g.beginPath(); g.moveTo(0, 56 * U); g.lineTo(W, 56 * U); g.stroke(); g.setLineDash([]); }
+  if (!bgCv || bgCv.width !== Math.round(W * DPR)) { bgCv = mkCanvas(W * DPR, H * DPR); const g = bgCv.getContext('2d'); g.scale(DPR, DPR); const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#7cc6e8'); gr.addColorStop(1, '#4f9fc9'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,0.13)'; const st = Math.max(22, 28 * U); for (let y = 0; y < H; y += st) for (let x = ((y / st) % 2) * st / 2; x < W; x += st) { g.beginPath(); g.arc(x, y, Math.max(2, 2.5 * U), 0, TAU); g.fill(); }
+    g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 1.5; for (let k = 0; k < 6; k++) { const cx = (k * 0.19 + 0.05) * W, cy = ((k * 0.37) % 1) * H; g.beginPath(); g.arc(cx, cy, 30 + k * 8, 0, TAU); g.stroke(); } }
   c.drawImage(bgCv, 0, 0, W, H);
 }
 
@@ -865,7 +868,7 @@ function pUp(x, y) {
   if (p.kind === 'pal') { if (countBlocks(program) >= M.limit) { toast(`Chỉ được dùng tối đa ${M.limit} khối – hãy dùng khối 🟧 lặp lại!`, 2500); kitSfx.fail(); return; } resetIfDone(); program.push(newNode(p.op)); sfx.snap(); updHud(); }
   else if (p.kind === 'field') { resetIfDone(); const nd = p.nd; if (p.f.f === 'n') nd.n = nd.n >= 9 ? 2 : nd.n + 1; else { const cs = BLK[nd.op].conds; nd.cond = cs[(cs.indexOf(nd.cond) + 1) % cs.length]; } sfx.card(); }
 }
-function unlocked(i) { return i === 0 || prog.stars[i - 1] > 0 || prog.stars[i] > 0; }
+function unlocked(i) { return kitUnlocked(prog.stars, i); }
 
 const GAME = {
   id: 'rl', amb: 'workshop', title: '🤖 ROBOT LẬP TRÌNH', hands: 1, tempo: 100, player: 'Kỹ sư nhí', boardTitle: 'Tổng điểm sao các màn', fmt: s => s + ' điểm',
@@ -902,7 +905,7 @@ const GAME = {
   },
   draw(c, t) {
     drawBg(c); if (!M || app === 'menu') return;
-    c.fillStyle = 'rgba(0,0,0,0.28)'; roundRect(c, stage.x, stage.y, stage.w, stage.h, 12); c.fill(); c.strokeStyle = 'rgba(255,255,255,0.12)'; c.lineWidth = 1.5; c.stroke();
+    stkPanel(c, stage.x, stage.y, stage.w, stage.h - 6, '#cfe8d6');
     drawMap(c, t); drawPanel(c, t);
     for (const p of parts) { c.globalAlpha = clamp(p.life * 2, 0, 1); c.fillStyle = p.col; c.beginPath(); c.arc(p.x, p.y, p.r, 0, TAU); c.fill(); } c.globalAlpha = 1;
     if (banner) drawBanner(c, banner.text, clamp(Math.min(banner.t * 3, (2.4 - banner.t) * 2), 0, 1));
